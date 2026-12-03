@@ -1,0 +1,18 @@
+# Main evaluation environment (M1.7). Python 3.13.
+# Verified installed versions 2026-12-03 (D:\anaconda3).
+#
+# Paddle is CPU-only (is_compiled_with_cuda=False); import torch BEFORE paddle
+# to avoid a WinError 127 (shm.dll) DLL conflict.
+# torch 2.14.1+cu126 has CUDA available (RTX 4060 Laptop) for MLLM/VLM work.
+
+paddlepaddle==3.3.1          # CPU-only build
+paddleocr==3.7.0
+paddlex==3.7.2
+rapidocr==3.10.0
+opencv-python-headless==5.1.0.95   # provides cv2 5.1.0
+numpy==2.2.6
+PyYAML==6.0.3
+pytest==8.4.2
+
+# GPU (separate, for Track 2 / torch models):
+torch==2.14.1+cu126

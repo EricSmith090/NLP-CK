@@ -1,0 +1,55 @@
+# M2.4 — PP-OCRv6_medium_rec fine-tune config (extended dict, head 16154).
+# Base: paddlex/configs/modules/text_recognition/PP-OCRv6_medium_rec.yaml
+#
+# PREREQUISITE (M2.0/M2.1): training requires the PaddleOCR repo plugin to
+# register the model architecture:
+#     paddlex repo install PaddleOCR
+# Without it, build_trainer raises: 'PP-OCRv6_medium_rec' is not a registered
+# model name (verified 2026-12-03).
+#
+# DICT / HEAD (M2.2a, verified from PaddleX BaseRecLabelDecode source):
+#   decode list = ["blank"] + character_dict + [" "]  (use_space_char=True)
+#   base: 1 + 18708 + 1 = 18710 = head [192,18710]
+#   extended dict = char_dict(16151) U {#} = 16152  -> new_head = 16152 + 2 = 16154
+#   Apply in the PaddleOCR repo config (Architecture.Backbone.head.out_channels
+#   and PostProcess.character_dict) or via train_rec.py overrides.
+
+Global:
+  model: PP-OCRv6_medium_rec
+  mode: train
+  dataset_dir: "outputs/train_smoke"   # PaddleX text_rec dataset (images/ + label)
+  device: cpu                          # Paddle CPU-only (is_compiled_with_cuda=False)
+  output: "outputs/train_smoke/run"
+
+CheckDataset:
+  convert:
+    enable: False
+    src_dataset_type: null
+  split:
+    enable: True
+    train_percent: 80
+    val_percent: 20
+
+Train:
+  epochs_iters: 20
+  batch_size: 8                          # LOCKED (RC5)
+  learning_rate: 0.0005                  # cosine (set in repo config)
+  pretrain_weight_path: "outputs/checkpoints/rec_extended/base_medium.pdparams"
+  resume_path: null
+  log_interval: 20
+  eval_interval: 1
+  save_interval: 1
+
+Evaluate:
+  weight_path: "outputs/checkpoints/rec_extended/best_accuracy/best_accuracy.pdparams"
+  log_interval: 1
+
+Export:
+  weight_path: "outputs/checkpoints/rec_extended/best_accuracy/best_accuracy.pdparams"
+
+Predict:
+  batch_size: 1
+  model_dir: "outputs/checkpoints/rec_extended/best_accuracy/inference"
+  input: "data/M5HisDoc/M5HisDoc_regular/images/image_0.jpg"
+  kernel_option:
+    run_mode: paddle

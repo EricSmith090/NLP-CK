@@ -1,0 +1,47 @@
+# Default evaluation config (M1.3 lock).
+# Preprocessing verified empirically 2026-12-03 from
+#   ~/.paddlex/official_models/PP-OCRv6_medium_rec/inference.yml
+#   PreProcess.RecResizeImg.image_shape = [3, 48, 320]  (H=48, W dynamic)
+#   Hpi dynamic_shapes x: min [1,3,48,160], opt [1,3,48,320], max [1,3,48,3200]
+#   PostProcess.name = CTCLabelDecode, character_dict len = 18708 (head 18710)
+# Because preprocessing is unchanged, the baseline is NOT re-run (M1.3).
+
+seed: 42
+batch: 8            # LOCKED (RC5): batch invariance only holds at batch=8
+
+dataset:
+  root: data/M5HisDoc
+  subsets: [regular, hard]
+  split: test
+  # Verified line counts (2026-12-03):
+  #   sample 20 IDs -> 1253 lines/subset
+  #   full test 1000 IDs -> 51175 lines/subset  (NOT 62650)
+
+sample:
+  n_images: 20      # gate sample (intermediate, not the grading condition)
+  lines_per_subset: 1253
+
+crop:
+  method: minAreaRect -> warpPerspective -> CCW 90 if h > 1.25*w
+  min_size: 8
+
+preprocess:
+  image_shape: [3, 48, 320]   # H=48 fixed, W dynamic
+  normalize: true
+
+recognition:
+  baseline_model: PP-OCRv6_medium_rec
+  baseline_dict_size: 18708
+  head_shape: [192, 18710]    # dict + 2 (blank + 1 extra token) -> verify at M2.2a
+
+detection:
+  iou_threshold: 0.5
+  iou_mode: axis-aligned   # on minAreaRect bbox (limitation for rotated Hard quads)
+  paddle_enable_mkldnn: false
+
+metrics:
+  decision: [EM, AR]        # AR == 1 - NED_GT
+  paper: [CR_paper, NED_paper]
+  json_keys_legacy:         # preserved for backward compat
+    EM: exact_match_CR
+    AR: char_accuracy_1_minus_NED
