@@ -2,7 +2,7 @@
 
 Phiên bản: **2.0 — 2026-12-04**. Thay cho lịch chính của `KE_HOACH_CHI_TIET.md` (v1.5). File v1.5 giữ nguyên để tra cứu: code M1 trong đó vẫn dùng, nhưng **mọi con số trong v1.5 coi như chưa kiểm chứng** cho tới khi chạy lại trên máy train.
 
-**Deadline:** **2026-12-25** (3 tuần từ 04/12) · **Máy train:** Laptop (RTX5060 - 8GB VRAM - 32GB RAM)
+**Deadline:** **23:59:59 ngày 31/12/2026** · **Máy train:** Laptop (RTX5060 - 8GB VRAM - 32GB RAM)
 
 > Quy ước giữ từ v1.5: mốc nào xong thì đổi `- [ ]` → `- [x]` kèm `✅ <ngày giờ> — bằng chứng: <file/lệnh>`. Bị chặn thì giữ `[ ]` và thêm `⛔ <lý do>`.
 
@@ -58,22 +58,22 @@ Số tham khảo, chưa kiểm chứng (v1.5, mẫu 20 ảnh): zero-shot AR 85,5
 
 Chỉ ghi chi tiết cho mốc kế tiếp. Các mốc sau sẽ được chia nhỏ khi tới lượt.
 
-**Lịch (hạn chót mỗi mốc):** khoảng 5–9 ngày làm việc trong 3 tuần, nên còn dư thời gian. Phần dư dồn vào cải tiến (M4) và dự phòng ở cuối, không kéo dài các mốc đầu.
+**Lịch (hạn chót mỗi mốc):** khoảng 5–9 ngày làm việc trong gần 4 tuần, nên còn dư thời gian. Phần dư dồn vào cải tiến (M4) và dự phòng ở cuối, không kéo dài các mốc đầu.
 
 | Mốc | Hạn | Ghi chú |
 |---|---|---|
 | M1 Máy train chạy được + zero-shot đủ test | **06/12** | Nếu M1.3 bị chặn (Paddle GPU) → chuyển R1 ngay, không chờ |
 | M2 Dữ liệu train | **07/12** | Làm song song với M1.4–M1.5 được |
 | M3 Fine-tune thường | **10/12** | Train qua đêm |
-| M4 Cải tiến | **18/12** | Mỗi vòng thử ≈ 1 đêm train |
-| M5 TongGuOCR (tùy chọn) | **18/12** | Song song, máy Khanh |
-| M6 Test cuối + bảng + báo cáo | **22/12** | Gửi thầy bảng so sánh |
-| Dự phòng | 23–25/12 | Sửa báo cáo, nộp |
+| M4 Cải tiến | **21/12** | Mỗi vòng thử ≈ 1 đêm train |
+| M5 TongGuOCR (tùy chọn) | **21/12** | Song song, máy Khanh |
+| M6 Test cuối + bảng + báo cáo | **26/12** | Gửi thầy bảng so sánh |
+| Dự phòng | 27–31/12 | Sửa báo cáo, nộp trước 23:59:59 ngày 31/12 |
 
 ### M1 — Máy Khoa chạy được + mốc zero-shot đủ test  `[½–1 ngày]`
 
-- [ ] M1.1 Trỏ dữ liệu: junction `NLP-CK/data/M5HisDoc` → `Group Project/M5HisDoc` (không chép thêm, `data/` đã gitignore).
-- [ ] M1.2 Sửa `env_check.py`: bỏ phần gắn cứng "4060" / `cu126` / Paddle CPU-only. Chỉ kiểm tra những gì code thật sự cần (Python, cv2, Paddle import được, có GPU hay không), và in ra cấu hình thay vì dừng chương trình.
+- [x] M1.1 Đặt dữ liệu vào `NLP-CK/data/M5HisDoc` (`data/` đã gitignore). ✅ 2026-12-04 — bằng chứng: Khoa chuyển cả folder vào (thay cho junction); kiểm tra: 4 file gốc (`char_dict.txt`, `split_{train,val,test}.txt`), mỗi tập `regular`/`hard` có 4.000 ảnh + 4.000 `label_textline` + 4.000 `label_char` = 24.004 file, đúng số của bản gốc; chỗ cũ `Group Project/M5HisDoc` đã trống.
+- [x] M1.2 ✅ 2026-12-04 — bằng chứng: `env_check.py` viết lại: chỉ dừng khi thiếu Python ≥ 3.10 / cv2 / paddle / paddleocr; card GPU và bản CUDA chỉ in ra; `check(require_gpu=True)` dành cho script train; giữ thứ tự import torch trước paddle. Các script hiện có gọi `check()` không đổi. Yêu cầu ban đầu: sửa `env_check.py`: bỏ phần gắn cứng "4060" / `cu126` / Paddle CPU-only. Chỉ kiểm tra những gì code thật sự cần (Python, cv2, Paddle import được, có GPU hay không), và in ra cấu hình thay vì dừng chương trình.
 - [ ] M1.3 Kiểm tra `paddlepaddle-gpu` có bản hỗ trợ RTX 50 (Blackwell, sm_120) chưa. Có thì tạo **venv riêng** cho train. Không có thì `⛔` và chuyển sang phương án torch (xem mục 5, rủi ro R1).
 - [ ] M1.4 Cài bộ train PaddleOCR (repo hoặc plugin PaddleX) vào venv đó. Train thử vài step trên `outputs/train_smoke` để chắc lệnh train chạy được trên GPU.
 - [ ] M1.5 Mốc zero-shot **đủ test** (R + H) bằng `scripts/eval_rec.py`, chạy GPU, lưu `metrics_full_zeroshot.json` → điền vào bảng mục 3.
