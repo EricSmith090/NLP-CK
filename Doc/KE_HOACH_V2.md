@@ -2,7 +2,7 @@
 
 Phiên bản: **2.0 — 2026-12-04**. Thay cho lịch chính của `KE_HOACH_CHI_TIET.md` (v1.5). File v1.5 giữ nguyên để tra cứu: code M1 trong đó vẫn dùng, nhưng **mọi con số trong v1.5 coi như chưa kiểm chứng** cho tới khi chạy lại trên máy train.
 
-**Deadline:** _chưa biết — điền vào đây_ · **Máy train:** máy Khoa (RTX 5060 Laptop 8 GB)
+**Deadline:** **2026-12-25** (3 tuần từ 04/12) · **Máy train:** Laptop (RTX5060 - 8GB VRAM - 32GB RAM)
 
 > Quy ước giữ từ v1.5: mốc nào xong thì đổi `- [ ]` → `- [x]` kèm `✅ <ngày giờ> — bằng chứng: <file/lệnh>`. Bị chặn thì giữ `[ ]` và thêm `⛔ <lý do>`.
 
@@ -57,6 +57,18 @@ Số tham khảo, chưa kiểm chứng (v1.5, mẫu 20 ảnh): zero-shot AR 85,5
 ## 4. Milestones
 
 Chỉ ghi chi tiết cho mốc kế tiếp. Các mốc sau sẽ được chia nhỏ khi tới lượt.
+
+**Lịch (hạn chót mỗi mốc):** khoảng 5–9 ngày làm việc trong 3 tuần, nên còn dư thời gian. Phần dư dồn vào cải tiến (M4) và dự phòng ở cuối, không kéo dài các mốc đầu.
+
+| Mốc | Hạn | Ghi chú |
+|---|---|---|
+| M1 Máy train chạy được + zero-shot đủ test | **06/12** | Nếu M1.3 bị chặn (Paddle GPU) → chuyển R1 ngay, không chờ |
+| M2 Dữ liệu train | **07/12** | Làm song song với M1.4–M1.5 được |
+| M3 Fine-tune thường | **10/12** | Train qua đêm |
+| M4 Cải tiến | **18/12** | Mỗi vòng thử ≈ 1 đêm train |
+| M5 TongGuOCR (tùy chọn) | **18/12** | Song song, máy Khanh |
+| M6 Test cuối + bảng + báo cáo | **22/12** | Gửi thầy bảng so sánh |
+| Dự phòng | 23–25/12 | Sửa báo cáo, nộp |
 
 ### M1 — Máy Khoa chạy được + mốc zero-shot đủ test  `[½–1 ngày]`
 
