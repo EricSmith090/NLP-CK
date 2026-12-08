@@ -31,6 +31,11 @@ REPO = Path(__file__).resolve().parents[1]
 # keep PaddleX caches inside the project and skip its online model-source check
 os.environ.setdefault("PADDLE_PDX_CACHE_HOME", str(REPO / "outputs" / ".paddlex"))
 os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
+# Cap Paddle's GPU pool (read when paddle is imported). Without it every new batch
+# shape adds cached blocks: usage climbs to the full 8 GB around padded width 400 and
+# the run dies with CUDA out of memory (seen 2026-12-06, both models). Under the cap
+# the allocator frees cached blocks instead; peak stays near 4-5 GB, same predictions.
+os.environ.setdefault("FLAGS_gpu_memory_limit_mb", "4500")
 
 import cv2  # noqa: E402
 

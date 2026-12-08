@@ -35,6 +35,17 @@ def test_budget_and_coverage():
         assert sorted(seen) == list(range(len(ds.wh_ratio)))
 
 
+def test_min_ratio_pads_short_lines():
+    ds = _fake_dataset()
+    s = BudgetSampler(ds, budget=460800, min_ratio=320 / 48)
+    widths = [batch[0][0] / batch[0][1] for batch in s]
+    assert min(widths) >= 7            # round(6.67) = 7: short lines padded like PaddleX does
+    seen = sorted(b[2] for batch in s for b in batch)
+    assert seen == list(range(len(ds.wh_ratio)))
+    for batch in s:
+        assert len(batch) == 1 or len(batch) * batch[0][0] * batch[0][1] <= 460800
+
+
 def test_epochs_differ():
     s = BudgetSampler(_fake_dataset(), budget=460800)
     e1 = [tuple(b[2] for b in batch) for batch in s]

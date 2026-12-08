@@ -22,7 +22,7 @@ from paddle.io import Sampler
 
 class BudgetSampler(Sampler):
     def __init__(self, data_source, budget=460800, max_bs=96, heights=(32, 48, 64), max_w=2048,
-                 jitter=0.1, seed=None, is_training=True, **_ignored):
+                 jitter=0.1, seed=None, is_training=True, min_ratio=1.0, **_ignored):
         if not getattr(data_source, "ds_width", False):
             raise ValueError("BudgetSampler needs MultiScaleDataSet with ds_width: true")
         self.ratio_sorted = np.asarray(data_source.wh_ratio)[data_source.wh_ratio_sort]
@@ -30,6 +30,10 @@ class BudgetSampler(Sampler):
         self.max_bs = int(max_bs)
         self.heights = [int(h) for h in heights]
         self.max_w = int(max_w)
+        # padded width >= h * min_ratio. PaddleX pads every line to width >= 320 at height
+        # 48 when predicting, so min_ratio = 320/48 trains short lines with the same padding
+        # (plan v2.1, change 7 / P2.5). 1.0 = the P2.0 behaviour.
+        self.min_ratio = float(min_ratio)
         self.jitter = float(jitter)
         self.seed = 1024 if seed is None else int(seed)
         self.is_training = is_training
@@ -48,9 +52,10 @@ class BudgetSampler(Sampler):
             # the dataset uses width = h * round(ratio): cap at an integer ratio so width <= max_w
             cap_ratio = float(self.max_w // h)
             members, max_r = [], 0.0
+            floor = min(max(self.min_ratio, 1.0), cap_ratio)
             while i < n and len(members) < self.max_bs:
                 r = min(float(self.ratio_sorted[order[i]]), cap_ratio)
-                r_new = max(max_r, r, 1.0)
+                r_new = max(max_r, r, floor)
                 w = h * max(1, int(round(r_new)))
                 if members and (len(members) + 1) * h * w > self.budget:
                     break
