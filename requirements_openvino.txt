@@ -1,0 +1,6 @@
+# Optional OpenVINO environment (M6). Python 3.13.
+# OpenVINO 2026.5 runs on Python 3.13 (the "3.10-3.12" bound is a PaddleOCR HPI
+# constraint, not an OpenVINO one). Used only for the A3 experiment on the
+# existing RapidOCR ONNX small model (Paddle->ONNX export is blocked).
+
+openvino==2026.5.0

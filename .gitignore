@@ -1,0 +1,8 @@
+data/
+outputs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv*/
+.python*/
+third_party/
